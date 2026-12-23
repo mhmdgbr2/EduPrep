@@ -13,6 +13,16 @@
 @media(max-width:760px){.field,.field.third{grid-column:1/-1}.cards{grid-template-columns:repeat(2,1fr)}.panel{padding:15px}.top{padding:22px 16px}.toolbar{align-items:flex-start}}
 @media print{body{background:white}.top,.toolbar,.tabs,.no-print,.row-actions{display:none!important}.wrap{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0;padding:0}.print-title{display:block!important}table{min-width:0}th,td{font-size:11px;padding:6px}}
 .print-title{display:none}
+
+.section-assets{margin-top:12px;padding:12px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fbff}
+.section-assets>label{display:block;font-weight:700;margin:8px 0;color:var(--navy)}
+.asset-controls{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,2fr);gap:9px;margin:8px 0}
+.asset-controls select,.asset-controls input{width:100%;min-width:0}
+.asset-list{display:grid;gap:8px;margin-top:10px}
+.asset-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #e5edf5;flex-wrap:wrap}
+.asset-item img{max-width:150px;max-height:120px;object-fit:contain;border:1px solid #d7e0ea;border-radius:8px;background:white}
+.asset-item .asset-name{overflow-wrap:anywhere;flex:1;min-width:120px}
+@media(max-width:520px){.asset-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -43,7 +53,7 @@
 <div class="field"><button class="btn" onclick="showPage('lesson')">＋ تحضير درس جديد</button></div><div class="field"><button class="btn secondary" onclick="showPage('teacher')">إدخال بيانات المعلم</button></div>
 </div></div>
 <div class="panel"><h2>آخر التحضيرات</h2><div id="recentLessons" class="empty">لا توجد تحضيرات حتى الآن.</div></div>
-<div class="panel" style="text-align:center;background:#fffaf0;border-color:#eed9a5"><strong style="color:#8a6111">برمجة وتصميم</strong><div style="font-size:22px;font-weight:bold;color:#a52a22;margin-top:5px">د. محمد جابر شرابي</div></div>
+<div class="panel" style="text-align:center;background:#fffaf0;border-color:#eed9a5"><strong style="color:#8a6111">برمجة وتصميم</strong><div style="font-size:22px;font-weight:bold;color:#a52a22;margin-top:5px">د. محمد جابر شرابي</div><div style="font-size:16px;font-weight:700;color:#34495e;margin-top:7px">رئيس قسم التطوير التكنولوجي بإدارة بورفؤاد التعليمية</div><div style="font-size:16px;font-weight:700;color:#34495e;margin-top:4px">خبير التدريب والتعليم الالكترونى المنتشر</div></div>
 </section>
 
 <section id="teacher" class="page hidden"><div class="panel"><h2>بيانات المعلم والمادة</h2><form id="teacherForm" class="grid">
@@ -70,18 +80,16 @@
 <div class="field full"><label>الأهداف التعليمية / نواتج التعلم</label><textarea name="objectives" placeholder="بنهاية الدرس يتوقع أن يكون المتعلم قادراً على..."></textarea></div>
 <div class="field"><label>استراتيجيات التدريس</label><textarea name="strategies" placeholder="التعلم التعاوني، الحوار، العصف الذهني..."></textarea></div><div class="field"><label>الوسائل التعليمية</label><textarea name="tools"></textarea></div>
 <div class="field full"><label>التهيئة والتمهيد</label><textarea name="intro"></textarea></div>
-<div class="field full"><label>خطوات سير الدرس / إجراءات التنفيذ</label><textarea name="steps" style="min-height:125px"></textarea></div>
-<div class="field"><label>الأنشطة التعليمية</label><textarea name="activities"></textarea></div><div class="field"><label>التقويم وأسئلة قياس التعلم</label><textarea name="evaluation"></textarea></div>
-<div class="field"><label>الواجب / التكليف</label><textarea name="homework"></textarea></div><div class="field"><label>مراعاة الفروق الفردية / دعم المتعثرين</label><textarea name="differentiation"></textarea></div>
+<div class="field full"><label>المحتوى</label><textarea name="content" style="min-height:150px" placeholder="اكتب المحتوى العلمي للدرس هنا..."></textarea>
+<div class="section-assets" data-section="content"><label>مرفقات وروابط المحتوى</label><div class="asset-controls"><select id="kind-content"><option>صورة / باركود QR</option><option>فيديو</option><option>ملف PDF</option><option>عرض تقديمي</option><option>مستند</option><option>ملف آخر</option></select><input type="file" id="files-content" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div><label>روابط المحتوى (رابط في كل سطر)</label><textarea name="contentLinks" rows="2" placeholder="https://..."></textarea><div id="list-content" class="asset-list"></div></div></div>
+<div class="field full"><label>الأنشطة التعليمية</label><textarea name="activities"></textarea>
+<div class="section-assets" data-section="activities"><label>مرفقات وروابط الأنشطة</label><div class="asset-controls"><select id="kind-activities"><option>صورة / باركود QR</option><option>فيديو</option><option>ملف PDF</option><option>عرض تقديمي</option><option>مستند</option><option>ملف آخر</option></select><input type="file" id="files-activities" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div><label>روابط الأنشطة (رابط في كل سطر)</label><textarea name="activitiesLinks" rows="2" placeholder="https://..."></textarea><div id="list-activities" class="asset-list"></div></div></div>
+<div class="field full"><label>التقويم وأسئلة قياس التعلم</label><textarea name="evaluation"></textarea>
+<div class="section-assets" data-section="evaluation"><label>مرفقات وروابط التقويم</label><div class="asset-controls"><select id="kind-evaluation"><option>صورة / باركود QR</option><option>فيديو</option><option>ملف PDF</option><option>عرض تقديمي</option><option>مستند</option><option>ملف آخر</option></select><input type="file" id="files-evaluation" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div><label>روابط التقويم (رابط في كل سطر)</label><textarea name="evaluationLinks" rows="2" placeholder="https://..."></textarea><div id="list-evaluation" class="asset-list"></div></div></div>
+<div class="field full"><label>الواجب / التكليف</label><textarea name="homework"></textarea>
+<div class="section-assets" data-section="homework"><label>مرفقات وروابط الواجب</label><div class="asset-controls"><select id="kind-homework"><option>صورة / باركود QR</option><option>فيديو</option><option>ملف PDF</option><option>عرض تقديمي</option><option>مستند</option><option>ملف آخر</option></select><input type="file" id="files-homework" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div><label>روابط الواجب (رابط في كل سطر)</label><textarea name="homeworkLinks" rows="2" placeholder="https://..."></textarea><div id="list-homework" class="asset-list"></div></div></div>
+<div class="field"><label>مراعاة الفروق الفردية / دعم المتعثرين</label><textarea name="differentiation"></textarea></div>
 <div class="field full"><label>ملاحظات المعلم بعد التنفيذ</label><textarea name="notes"></textarea></div>
-<div class="field full"><label>المرفقات والوسائط التعليمية</label>
-<div class="notice">يمكن إرفاق صور الباركود (QR) والصور، ومقاطع الفيديو، وملفات PDF، والعروض التقديمية، ومستندات Word. كما يمكنك إضافة روابط خارجية. تُحفظ المرفقات داخل هذا المتصفح على هذا الجهاز.</div>
-<div class="grid" style="margin-top:12px">
-<div class="field"><label>نوع المرفق</label><select id="attachmentKind"><option value="صورة / باركود QR">صورة / باركود QR</option><option value="فيديو">فيديو</option><option value="ملف PDF">ملف PDF</option><option value="عرض تقديمي">عرض تقديمي</option><option value="مستند">مستند</option><option value="ملف آخر">ملف آخر</option></select></div>
-<div class="field"><label>اختيار الملفات</label><input id="lessonFiles" type="file" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div>
-<div class="field full"><label>روابط تعليمية (رابط في كل سطر)</label><textarea name="resourceLinks" placeholder="https://..." rows="3"></textarea></div>
-<div class="field full"><div id="attachmentList" class="muted">لم تتم إضافة مرفقات بعد.</div></div>
-</div></div>
 <div class="field full"><div class="row-actions"><button class="btn" type="submit">حفظ التحضير</button><button class="btn secondary" type="button" onclick="resetLesson()">تحضير جديد</button><button class="btn secondary" type="button" onclick="printLesson()">طباعة التحضير</button></div></div>
 </div></form></div></section>
 
@@ -113,26 +121,63 @@ document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.clos
 document.getElementById('teacherForm').addEventListener('submit',e=>{e.preventDefault();db.teacher=formObj(e.target);save();alert('تم حفظ بيانات المعلم')});
 function fillTeacher(){let f=document.getElementById('teacherForm');Object.entries(db.teacher||{}).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});document.getElementById('welcome').textContent=db.teacher?.name?'مرحباً '+db.teacher.name:'مرحباً بك في دفتر التحضير'}
 document.getElementById('scheduleForm').addEventListener('submit',e=>{e.preventDefault();db.schedule.push({...formObj(e.target),id:Date.now()});e.target.reset();save()});
-let pendingAttachments=[];
-document.getElementById('lessonFiles').addEventListener('change',async e=>{const kind=document.getElementById('attachmentKind').value;for(const file of Array.from(e.target.files||[])){if(file.size>12*1024*1024){alert('الملف '+file.name+' أكبر من 12 ميجابايت. يُفضّل استخدام رابط خارجي للملفات الكبيرة.');continue;}const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});pendingAttachments.push({name:file.name,type:file.type||'application/octet-stream',kind,data,size:file.size});}e.target.value='';renderAttachmentList()});
-function renderAttachmentList(){const box=document.getElementById('attachmentList');if(!box)return;const f=document.getElementById('lessonForm');const old=window.currentLessonAttachments||[];const all=[...old,...pendingAttachments];box.innerHTML=all.length?all.map((a,i)=>`<div class="row-actions" style="padding:7px 0;border-bottom:1px solid #e5edf5"><span>${esc(a.kind||'مرفق')}: ${esc(a.name)}</span><button type="button" class="btn red small" onclick="removeAttachment(${i})">حذف</button></div>`).join(''):'لم تتم إضافة مرفقات بعد.'}
-function removeAttachment(i){const old=window.currentLessonAttachments||[];if(i<old.length)old.splice(i,1);else pendingAttachments.splice(i-old.length,1);window.currentLessonAttachments=old;renderAttachmentList()}
-document.getElementById('lessonForm').addEventListener('submit',e=>{e.preventDefault();let x=formObj(e.target);if(!x.id)x.id=Date.now();x.attachments=[...(window.currentLessonAttachments||[]),...pendingAttachments];let i=db.lessons.findIndex(a=>String(a.id)===String(x.id));if(i>=0)db.lessons[i]=x;else db.lessons.unshift(x);try{save();alert('تم حفظ التحضير والمرفقات بنجاح');resetLesson()}catch(err){alert('تعذر الحفظ؛ قد تكون مساحة تخزين المتصفح ممتلئة. استخدم روابط خارجية للفيديوهات والملفات الكبيرة.')}});
+const assetSections=['content','activities','evaluation','homework'];
+let sectionPending={content:[],activities:[],evaluation:[],homework:[]};
+window.currentSectionAttachments={content:[],activities:[],evaluation:[],homework:[]};
+function sectionAssets(key){return [...(window.currentSectionAttachments?.[key]||[]),...(sectionPending[key]||[])];}
+function renderSectionAssets(key){
+ const box=document.getElementById('list-'+key);if(!box)return;
+ const items=sectionAssets(key);
+ box.innerHTML=items.length?items.map((a,i)=>{
+   const preview=(a.type||'').startsWith('image/')&&a.data?`<img src="${a.data}" alt="${esc(a.name)}">`:'';
+   return `<div class="asset-item">${preview}<span class="asset-name">${esc(a.kind||'مرفق')}: ${esc(a.name)}</span><button type="button" class="btn red small" onclick="removeSectionAsset('${key}',${i})">حذف</button></div>`;
+ }).join(''):'<span class="muted">لا توجد مرفقات مضافة لهذا القسم.</span>';
+}
+function removeSectionAsset(key,index){
+ const old=window.currentSectionAttachments[key]||[];
+ if(index<old.length)old.splice(index,1);else sectionPending[key].splice(index-old.length,1);
+ window.currentSectionAttachments[key]=old;renderSectionAssets(key);
+}
+async function readAsDataURL(file){return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});}
+assetSections.forEach(key=>{
+ document.getElementById('files-'+key).addEventListener('change',async e=>{
+  const kind=document.getElementById('kind-'+key).value;
+  for(const file of Array.from(e.target.files||[])){
+   if(file.size>12*1024*1024){alert('الملف '+file.name+' أكبر من 12 ميجابايت. يُفضّل استخدام رابط خارجي للملفات الكبيرة.');continue;}
+   const data=await readAsDataURL(file);
+   sectionPending[key].push({name:file.name,type:file.type||'application/octet-stream',kind,data,size:file.size});
+  }
+  e.target.value='';renderSectionAssets(key);
+ });
+ renderSectionAssets(key);
+});
+document.getElementById('lessonForm').addEventListener('submit',e=>{e.preventDefault();let x=formObj(e.target);if(!x.id)x.id=Date.now();x.sectionAttachments={};assetSections.forEach(k=>x.sectionAttachments[k]=sectionAssets(k));let i=db.lessons.findIndex(a=>String(a.id)===String(x.id));if(i>=0)db.lessons[i]=x;else db.lessons.unshift(x);try{save();alert('تم حفظ التحضير والمرفقات بنجاح');resetLesson()}catch(err){alert('تعذر الحفظ؛ قد تكون مساحة تخزين المتصفح ممتلئة. استخدم روابط خارجية للفيديوهات والملفات الكبيرة.')}});
 let pendingAssessmentAttachments=[];
 document.getElementById('assessmentFiles').addEventListener('change',async e=>{for(const file of Array.from(e.target.files||[])){if(file.size>12*1024*1024){alert('الملف '+file.name+' أكبر من 12 ميجابايت.');continue;}const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});pendingAssessmentAttachments.push({name:file.name,type:file.type||'application/octet-stream',kind:'مرفق تقييم / نشاط',data,size:file.size});}e.target.value='';document.getElementById('assessmentAttachmentList').textContent=pendingAssessmentAttachments.length?'عدد المرفقات: '+pendingAssessmentAttachments.length:'لا توجد مرفقات.'});
 document.getElementById('assessmentForm').addEventListener('submit',e=>{e.preventDefault();db.assessments.unshift({...formObj(e.target),attachments:[...pendingAssessmentAttachments],id:Date.now()});e.target.reset();pendingAssessmentAttachments=[];document.getElementById('assessmentAttachmentList').textContent='لا توجد مرفقات.';try{save();alert('تم حفظ سجل التقييم والمرفقات')}catch(err){alert('تعذر الحفظ؛ استخدم روابط خارجية للملفات الكبيرة.')}});
 function prefillLesson(){let f=document.getElementById('lessonForm');if(db.teacher.subject&&!f.subject.value)f.subject.value=db.teacher.subject;if(db.teacher.grade&&!f.gradeClass.value)f.gradeClass.value=db.teacher.grade+(db.teacher.classroom?' - '+db.teacher.classroom:'');if(!f.date.value)f.date.value=new Date().toISOString().slice(0,10)}
-function resetLesson(){let f=document.getElementById('lessonForm');f.reset();f.id.value='';pendingAttachments=[];window.currentLessonAttachments=[];renderAttachmentList();document.getElementById('lessonMode').textContent='تحضير جديد';prefillLesson()}
-function editLesson(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(!x)return;showPage('lesson');let f=document.getElementById('lessonForm');Object.entries(x).forEach(([k,v])=>{if(f.elements[k]&&typeof v!=='object')f.elements[k].value=v});pendingAttachments=[];window.currentLessonAttachments=[...(x.attachments||[])];renderAttachmentList();document.getElementById('lessonMode').textContent='تعديل تحضير محفوظ';window.scrollTo({top:0,behavior:'smooth'})}
+function resetLesson(){let f=document.getElementById('lessonForm');f.reset();f.id.value='';sectionPending={content:[],activities:[],evaluation:[],homework:[]};window.currentSectionAttachments={content:[],activities:[],evaluation:[],homework:[]};assetSections.forEach(renderSectionAssets);document.getElementById('lessonMode').textContent='تحضير جديد';prefillLesson()}
+function editLesson(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(!x)return;showPage('lesson');let f=document.getElementById('lessonForm');Object.entries(x).forEach(([k,v])=>{if(f.elements[k]&&typeof v!=='object')f.elements[k].value=v});sectionPending={content:[],activities:[],evaluation:[],homework:[]};window.currentSectionAttachments=x.sectionAttachments||{content:[...(x.attachments||[])],activities:[],evaluation:[],homework:[]};assetSections.forEach(renderSectionAssets);document.getElementById('lessonMode').textContent='تعديل تحضير محفوظ';window.scrollTo({top:0,behavior:'smooth'})}
 function delItem(type,id){if(!confirm('هل تريد حذف هذا السجل؟'))return;db[type]=db[type].filter(x=>String(x.id)!==String(id));save()}
 function table(headers,rows){if(!rows.length)return '<div class="empty">لا توجد بيانات مسجلة حتى الآن.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 function renderSchedule(){document.getElementById('scheduleTable').innerHTML=table(['اليوم','الحصة','الصف / الفصل','المادة','التوقيت','إجراء'],db.schedule.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.period)}</td><td>${esc(x.classroom)}</td><td>${esc(x.subject)}</td><td>${esc(x.time)}</td><td><button class="btn red small" onclick="delItem('schedule',${x.id})">حذف</button></td></tr>`))}
-function renderLessons(){let q=(document.getElementById('searchLessons')?.value||'').toLowerCase();let arr=db.lessons.filter(x=>[x.title,x.subject,x.gradeClass,x.unit,x.resourceLinks].join(' ').toLowerCase().includes(q));let rows=arr.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.gradeClass)}</td><td>${esc(x.title)}</td><td><div class="row-actions"><button class="btn secondary small" onclick="editLesson(${x.id})">فتح</button><button class="btn secondary small" onclick="printLessonById(${x.id})">طباعة</button><button class="btn red small" onclick="delItem('lessons',${x.id})">حذف</button></div></td></tr>`);document.getElementById('archiveTable').innerHTML=table(['التاريخ','المادة','الصف','عنوان الدرس','الإجراءات'],rows);
+function renderLessons(){let q=(document.getElementById('searchLessons')?.value||'').toLowerCase();let arr=db.lessons.filter(x=>[x.title,x.subject,x.gradeClass,x.unit,x.content,x.contentLinks,x.activitiesLinks,x.evaluationLinks,x.homeworkLinks].join(' ').toLowerCase().includes(q));let rows=arr.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.gradeClass)}</td><td>${esc(x.title)}</td><td><div class="row-actions"><button class="btn secondary small" onclick="editLesson(${x.id})">فتح</button><button class="btn secondary small" onclick="printLessonById(${x.id})">طباعة</button><button class="btn red small" onclick="delItem('lessons',${x.id})">حذف</button></div></td></tr>`);document.getElementById('archiveTable').innerHTML=table(['التاريخ','المادة','الصف','عنوان الدرس','الإجراءات'],rows);
 document.getElementById('recentLessons').innerHTML=db.lessons.length?table(['التاريخ','المادة','عنوان الدرس'],db.lessons.slice(0,5).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.title)}</td></tr>`)):'لا توجد تحضيرات حتى الآن.'}
 function renderAssessments(){document.getElementById('assessmentTable').innerHTML=table(['التاريخ','الطالب / المجموعة','الصف','الدرس','النوع','الدرجة','إجراء'],db.assessments.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.student)}</td><td>${esc(x.classroom)}</td><td>${esc(x.lesson)}</td><td>${esc(x.type)}</td><td>${esc(x.score)}</td><td><button class="btn red small" onclick="delItem('assessments',${x.id})">حذف</button></td></tr>`))}
 function renderAll(){document.getElementById('statLessons').textContent=db.lessons.length;document.getElementById('statSchedule').textContent=db.schedule.length;document.getElementById('statAssess').textContent=db.assessments.length;document.getElementById('statSubjects').textContent=db.teacher.subject?1:0;renderSchedule();renderLessons();renderAssessments();fillTeacher()}
 document.getElementById('searchLessons').addEventListener('input',renderLessons);
-function lessonMarkup(x){let fields=[['الأهداف التعليمية / نواتج التعلم','objectives'],['استراتيجيات التدريس','strategies'],['الوسائل التعليمية','tools'],['التهيئة والتمهيد','intro'],['خطوات سير الدرس','steps'],['الأنشطة التعليمية','activities'],['التقويم','evaluation'],['الواجب / التكليف','homework'],['مراعاة الفروق الفردية','differentiation'],['ملاحظات المعلم','notes']];return `<div class="print-title"><h2 style="text-align:center">دفتر التحضير الإلكتروني الذكي</h2><h3 style="text-align:center">تحضير درس</h3></div><h2>${esc(x.title)}</h2><p><b>المعلم:</b> ${esc(db.teacher.name)}　 <b>المدرسة:</b> ${esc(db.teacher.school)}</p><p><b>المادة:</b> ${esc(x.subject)}　 <b>الصف:</b> ${esc(x.gradeClass)}　 <b>التاريخ:</b> ${esc(x.date)}　 <b>الوحدة:</b> ${esc(x.unit)}</p><p><b>زمن الدرس:</b> ${esc(x.duration)}　 <b>مصادر التعلم:</b> ${esc(x.resources)}</p>${fields.map(([label,key])=>`<div style="margin:13px 0"><b>${label}:</b><div style="white-space:pre-wrap;line-height:1.9;margin-top:5px">${esc(x[key]||'—')}</div></div>`).join('')}<div style="margin:16px 0"><b>المرفقات والروابط التعليمية:</b>${(x.attachments||[]).map(a=>`<div>${esc(a.kind)}: ${esc(a.name)}</div>`).join('')}${(x.resourceLinks||'').split(/\n+/).filter(Boolean).map(u=>`<div><a href="${esc(u.trim())}">${esc(u.trim())}</a></div>`).join('')}</div><p style="margin-top:35px">توقيع المعلم: ....................　　توقيع الموجه: ....................</p>`}
+function sectionPrintAssets(x,key){
+ const files=(x.sectionAttachments?.[key]||[]).map(a=>{
+  if((a.type||'').startsWith('image/')&&a.data)return `<div style="margin:8px 0"><img src="${a.data}" alt="${esc(a.name)}" style="max-width:220px;max-height:180px;object-fit:contain;display:block"><small>${esc(a.name)}</small></div>`;
+  return `<div>${esc(a.kind||'مرفق')}: ${esc(a.name)}</div>`;
+ }).join('');
+ const links=(x[key+'Links']||'').split(/\n+/).filter(Boolean).map(u=>`<div><a href="${esc(u.trim())}">${esc(u.trim())}</a></div>`).join('');
+ return files+links;
+}
+function lessonMarkup(x){
+ let fields=[['الأهداف التعليمية / نواتج التعلم','objectives'],['استراتيجيات التدريس','strategies'],['الوسائل التعليمية','tools'],['التهيئة والتمهيد','intro'],['المحتوى','content'],['الأنشطة التعليمية','activities'],['التقويم وأسئلة قياس التعلم','evaluation'],['الواجب / التكليف','homework'],['مراعاة الفروق الفردية','differentiation'],['ملاحظات المعلم','notes']];
+ return `<div class="print-title"><h2 style="text-align:center">دفتر التحضير الإلكتروني الذكي</h2><h3 style="text-align:center">تحضير درس</h3></div><h2>${esc(x.title)}</h2><p><b>المعلم:</b> ${esc(db.teacher.name)}　 <b>المدرسة:</b> ${esc(db.teacher.school)}</p><p><b>المادة:</b> ${esc(x.subject)}　 <b>الصف:</b> ${esc(x.gradeClass)}　 <b>التاريخ:</b> ${esc(x.date)}　 <b>الوحدة:</b> ${esc(x.unit)}</p><p><b>زمن الدرس:</b> ${esc(x.duration)}　 <b>مصادر التعلم:</b> ${esc(x.resources)}</p>${fields.map(([label,key])=>`<div style="margin:13px 0"><b>${label}:</b><div style="white-space:pre-wrap;line-height:1.9;margin-top:5px">${esc(x[key]||'—')}</div>${['content','activities','evaluation','homework'].includes(key)?`<div style="margin:8px 12px"><b>المرفقات والروابط:</b>${sectionPrintAssets(x,key)||' — '}</div>`:''}</div>`).join('')}<p style="margin-top:35px">توقيع المعلم: ....................　　توقيع الموجه: ....................</p>`;
+}
 function printLesson(){let x=formObj(document.getElementById('lessonForm'));if(!x.title){alert('اكتب عنوان الدرس أولاً');return}printContent(lessonMarkup(x))}
 function printLessonById(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(x)printContent(lessonMarkup(x))}
 function printContent(content){let w=window.open('','_blank');if(!w){alert('يرجى السماح بالنوافذ المنبثقة للطباعة');return}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تحضير درس</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#17345c;line-height:1.8}h2{color:#123b78;border-bottom:2px solid #d9e5f2;padding-bottom:8px}@media print{body{padding:10mm}}</style></head><body>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
