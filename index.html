@@ -23,6 +23,14 @@
 .asset-item img{max-width:150px;max-height:120px;object-fit:contain;border:1px solid #d7e0ea;border-radius:8px;background:white}
 .asset-item .asset-name{overflow-wrap:anywhere;flex:1;min-width:120px}
 @media(max-width:520px){.asset-controls{grid-template-columns:1fr}}
+ 
+.preview-modal{position:fixed;inset:0;z-index:9999;background:#10233dcc;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.preview-modal.hidden{display:none}
+.preview-window{background:#fff;width:min(100%,900px);min-height:80vh;border-radius:16px;box-shadow:0 15px 50px #0003;overflow:hidden}
+.preview-toolbar{position:sticky;top:0;z-index:2;background:#f5f8fc;border-bottom:1px solid #dce5ef;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.preview-content{padding:24px;color:#17345c;line-height:1.9}
+.preview-content img{max-width:100%;height:auto}
+@media(max-width:600px){.preview-modal{padding:5px}.preview-content{padding:14px}.preview-toolbar{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -90,7 +98,7 @@
 <div class="section-assets" data-section="homework"><label>مرفقات وروابط الواجب</label><div class="asset-controls"><select id="kind-homework"><option>صورة / باركود QR</option><option>فيديو</option><option>ملف PDF</option><option>عرض تقديمي</option><option>مستند</option><option>ملف آخر</option></select><input type="file" id="files-homework" multiple accept="image/*,video/*,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.txt"></div><label>روابط الواجب (رابط في كل سطر)</label><textarea name="homeworkLinks" rows="2" placeholder="https://..."></textarea><div id="list-homework" class="asset-list"></div></div></div>
 <div class="field"><label>مراعاة الفروق الفردية / دعم المتعثرين</label><textarea name="differentiation"></textarea></div>
 <div class="field full"><label>ملاحظات المعلم بعد التنفيذ</label><textarea name="notes"></textarea></div>
-<div class="field full"><div class="row-actions"><button class="btn" type="submit">حفظ التحضير</button><button class="btn secondary" type="button" onclick="resetLesson()">تحضير جديد</button><button class="btn secondary" type="button" onclick="printLesson()">طباعة التحضير</button></div></div>
+<div class="field full"><div class="row-actions"><button class="btn" type="submit">حفظ التحضير</button><button class="btn secondary" type="button" onclick="resetLesson()">تحضير جديد</button><button class="btn green" type="button" onclick="previewLesson()">استعراض الدرس</button><button class="btn secondary" type="button" onclick="downloadLessonPDF()">تحميل الدرس PDF</button><button class="btn secondary" type="button" onclick="printLesson()">طباعة الدرس</button></div></div>
 </div></form></div></section>
 
 <section id="archive" class="page hidden"><div class="panel"><h2>أرشيف التحضيرات والسجلات</h2><div class="grid no-print"><div class="field full"><label>بحث في التحضيرات</label><input id="searchLessons" placeholder="ابحث بعنوان الدرس أو المادة أو الصف..."></div></div><div id="archiveTable"></div></div></section>
@@ -109,6 +117,12 @@
 
 <footer class="muted" style="text-align:center;padding:18px;font-size:12px">دفتر التحضير الإلكتروني الذكي</footer>
 </main>
+<div id="lessonPreviewModal" class="preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewHeading">
+ <div class="preview-window">
+  <div class="preview-toolbar no-print"><strong id="previewHeading">استعراض الدرس</strong><div class="row-actions"><button type="button" class="btn green small" onclick="downloadLessonPDF()">تحميل الدرس PDF</button><button type="button" class="btn secondary small" onclick="printPreviewLesson()">طباعة الدرس</button><button type="button" class="btn red small" onclick="closeLessonPreview()">إغلاق</button></div></div>
+  <div id="lessonPreviewContent" class="preview-content"></div>
+ </div>
+</div>
 <script>
 const KEY='smartLessonBook_v1';
 let db=load();
@@ -161,7 +175,7 @@ function editLesson(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(!
 function delItem(type,id){if(!confirm('هل تريد حذف هذا السجل؟'))return;db[type]=db[type].filter(x=>String(x.id)!==String(id));save()}
 function table(headers,rows){if(!rows.length)return '<div class="empty">لا توجد بيانات مسجلة حتى الآن.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 function renderSchedule(){document.getElementById('scheduleTable').innerHTML=table(['اليوم','الحصة','الصف / الفصل','المادة','التوقيت','إجراء'],db.schedule.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.period)}</td><td>${esc(x.classroom)}</td><td>${esc(x.subject)}</td><td>${esc(x.time)}</td><td><button class="btn red small" onclick="delItem('schedule',${x.id})">حذف</button></td></tr>`))}
-function renderLessons(){let q=(document.getElementById('searchLessons')?.value||'').toLowerCase();let arr=db.lessons.filter(x=>[x.title,x.subject,x.gradeClass,x.unit,x.content,x.contentLinks,x.activitiesLinks,x.evaluationLinks,x.homeworkLinks].join(' ').toLowerCase().includes(q));let rows=arr.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.gradeClass)}</td><td>${esc(x.title)}</td><td><div class="row-actions"><button class="btn secondary small" onclick="editLesson(${x.id})">فتح</button><button class="btn secondary small" onclick="printLessonById(${x.id})">طباعة</button><button class="btn red small" onclick="delItem('lessons',${x.id})">حذف</button></div></td></tr>`);document.getElementById('archiveTable').innerHTML=table(['التاريخ','المادة','الصف','عنوان الدرس','الإجراءات'],rows);
+function renderLessons(){let q=(document.getElementById('searchLessons')?.value||'').toLowerCase();let arr=db.lessons.filter(x=>[x.title,x.subject,x.gradeClass,x.unit,x.content,x.contentLinks,x.activitiesLinks,x.evaluationLinks,x.homeworkLinks].join(' ').toLowerCase().includes(q));let rows=arr.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.gradeClass)}</td><td>${esc(x.title)}</td><td><div class="row-actions"><button class="btn secondary small" onclick="editLesson(${x.id})">فتح</button><button class="btn green small" onclick="previewLessonById(${x.id})">استعراض</button><button class="btn secondary small" onclick="downloadLessonPDFById(${x.id})">PDF</button><button class="btn secondary small" onclick="printLessonById(${x.id})">طباعة</button><button class="btn red small" onclick="delItem('lessons',${x.id})">حذف</button></div></td></tr>`);document.getElementById('archiveTable').innerHTML=table(['التاريخ','المادة','الصف','عنوان الدرس','الإجراءات'],rows);
 document.getElementById('recentLessons').innerHTML=db.lessons.length?table(['التاريخ','المادة','عنوان الدرس'],db.lessons.slice(0,5).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.title)}</td></tr>`)):'لا توجد تحضيرات حتى الآن.'}
 function renderAssessments(){document.getElementById('assessmentTable').innerHTML=table(['التاريخ','الطالب / المجموعة','الصف','الدرس','النوع','الدرجة','إجراء'],db.assessments.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.student)}</td><td>${esc(x.classroom)}</td><td>${esc(x.lesson)}</td><td>${esc(x.type)}</td><td>${esc(x.score)}</td><td><button class="btn red small" onclick="delItem('assessments',${x.id})">حذف</button></td></tr>`))}
 function renderAll(){document.getElementById('statLessons').textContent=db.lessons.length;document.getElementById('statSchedule').textContent=db.schedule.length;document.getElementById('statAssess').textContent=db.assessments.length;document.getElementById('statSubjects').textContent=db.teacher.subject?1:0;renderSchedule();renderLessons();renderAssessments();fillTeacher()}
@@ -178,9 +192,44 @@ function lessonMarkup(x){
  let fields=[['الأهداف التعليمية / نواتج التعلم','objectives'],['استراتيجيات التدريس','strategies'],['الوسائل التعليمية','tools'],['التهيئة والتمهيد','intro'],['المحتوى','content'],['الأنشطة التعليمية','activities'],['التقويم وأسئلة قياس التعلم','evaluation'],['الواجب / التكليف','homework'],['مراعاة الفروق الفردية','differentiation'],['ملاحظات المعلم','notes']];
  return `<div class="print-title"><h2 style="text-align:center">دفتر التحضير الإلكتروني الذكي</h2><h3 style="text-align:center">تحضير درس</h3></div><h2>${esc(x.title)}</h2><p><b>المعلم:</b> ${esc(db.teacher.name)}　 <b>المدرسة:</b> ${esc(db.teacher.school)}</p><p><b>المادة:</b> ${esc(x.subject)}　 <b>الصف:</b> ${esc(x.gradeClass)}　 <b>التاريخ:</b> ${esc(x.date)}　 <b>الوحدة:</b> ${esc(x.unit)}</p><p><b>زمن الدرس:</b> ${esc(x.duration)}　 <b>مصادر التعلم:</b> ${esc(x.resources)}</p>${fields.map(([label,key])=>`<div style="margin:13px 0"><b>${label}:</b><div style="white-space:pre-wrap;line-height:1.9;margin-top:5px">${esc(x[key]||'—')}</div>${['content','activities','evaluation','homework'].includes(key)?`<div style="margin:8px 12px"><b>المرفقات والروابط:</b>${sectionPrintAssets(x,key)||' — '}</div>`:''}</div>`).join('')}<p style="margin-top:35px">توقيع المعلم: ....................　　توقيع الموجه: ....................</p>`;
 }
-function printLesson(){let x=formObj(document.getElementById('lessonForm'));if(!x.title){alert('اكتب عنوان الدرس أولاً');return}printContent(lessonMarkup(x))}
-function printLessonById(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(x)printContent(lessonMarkup(x))}
-function printContent(content){let w=window.open('','_blank');if(!w){alert('يرجى السماح بالنوافذ المنبثقة للطباعة');return}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تحضير درس</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#17345c;line-height:1.8}h2{color:#123b78;border-bottom:2px solid #d9e5f2;padding-bottom:8px}@media print{body{padding:10mm}}</style></head><body>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+let activePreviewLesson=null;
+function currentFormLesson(){
+ const x=formObj(document.getElementById('lessonForm'));
+ x.sectionAttachments={};assetSections.forEach(k=>x.sectionAttachments[k]=sectionAssets(k));
+ return x;
+}
+function previewLesson(){
+ const x=currentFormLesson();
+ if(!x.title){alert('اكتب عنوان الدرس أولاً حتى تتمكن من استعراضه');return}
+ showLessonPreview(x);
+}
+function previewLessonById(id){
+ const x=db.lessons.find(a=>String(a.id)===String(id));
+ if(x)showLessonPreview(x);
+}
+function showLessonPreview(x){
+ activePreviewLesson=x;
+ document.getElementById('lessonPreviewContent').innerHTML=lessonMarkup(x);
+ document.getElementById('lessonPreviewModal').classList.remove('hidden');
+ document.body.style.overflow='hidden';
+}
+function closeLessonPreview(){
+ document.getElementById('lessonPreviewModal').classList.add('hidden');
+ document.body.style.overflow='';
+}
+function printLesson(){const x=currentFormLesson();if(!x.title){alert('اكتب عنوان الدرس أولاً');return}printContent(lessonMarkup(x),'طباعة الدرس')}
+function printLessonById(id){let x=db.lessons.find(a=>String(a.id)===String(id));if(x)printContent(lessonMarkup(x),'طباعة الدرس')}
+function printPreviewLesson(){if(activePreviewLesson)printContent(lessonMarkup(activePreviewLesson),'طباعة الدرس')}
+function downloadLessonPDF(){
+ const x=currentFormLesson();if(!x.title){alert('اكتب عنوان الدرس أولاً');return}
+ printContent(lessonMarkup(x),'تحميل الدرس PDF');
+}
+function downloadLessonPDFById(id){const x=db.lessons.find(a=>String(a.id)===String(id));if(x)printContent(lessonMarkup(x),'تحميل الدرس PDF')}
+function printContent(content,docTitle='تحضير درس'){
+ let w=window.open('','_blank');if(!w){alert('يرجى السماح بالنوافذ المنبثقة للطباعة');return}
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(docTitle)}</title><style>body{font-family:Tahoma,Arial;padding:28px;color:#17345c;line-height:1.8}h2{color:#123b78;border-bottom:2px solid #d9e5f2;padding-bottom:8px}img{max-width:100%;height:auto;object-fit:contain}a{color:#145ca8;overflow-wrap:anywhere}@page{size:A4;margin:14mm}@media print{body{padding:0}.no-print{display:none!important}}</style></head><body>${content}<script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+ w.document.close();
+}
 function reportLessons(){let a=db.lessons;document.getElementById('reportArea').innerHTML='<h3>تقرير التحضيرات ('+a.length+')</h3>'+table(['التاريخ','المادة','الصف','عنوان الدرس'],a.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td>${esc(x.gradeClass)}</td><td>${esc(x.title)}</td></tr>`))}
 function reportSchedule(){document.getElementById('reportArea').innerHTML='<h3>الجدول الدراسي</h3>'+document.getElementById('scheduleTable').innerHTML}
 function reportAssessments(){document.getElementById('reportArea').innerHTML='<h3>سجلات التقييم</h3>'+document.getElementById('assessmentTable').innerHTML}
